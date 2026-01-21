@@ -26,7 +26,7 @@ const handleSave = async () => {
 
   try {
     const response = await axios.put(
-      "http://localhost:8080/api/admin/update",
+      "https://billing-software-backend-xqkw.onrender.com/api/admin/update",
       {
         oldUsername: oldAuth.oldUser,
         oldPassword: oldAuth.oldPass,
