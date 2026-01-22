@@ -18,24 +18,42 @@ const AdminDashboard = () => {
   const [customers, setCustomers] = useState([]);
   const [products, setProducts] = useState([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!localStorage.getItem('adminLoggedIn')) navigate('/admin');
-    setBills(JSON.parse(localStorage.getItem('bills') || '[]'));
-    setCustomers(JSON.parse(localStorage.getItem('customers') || '[]'));
+    const checkAuth = () => {
+      const adminLoggedIn = localStorage.getItem('adminLoggedIn');
+      
+      if (!adminLoggedIn) {
+        navigate('/admin');
+        return;
+      }
+      setIsAuthenticated(true);
+    };
+    
+    checkAuth();
+    
+    if (isAuthenticated) {
+      setBills(JSON.parse(localStorage.getItem('bills') || '[]'));
+      setCustomers(JSON.parse(localStorage.getItem('customers') || '[]'));
 
-    const savedProducts = JSON.parse(localStorage.getItem('products') || '[]');
-    if (savedProducts.length === 0) {
-      const defaultProducts = [
-        { id: 1, name: 'Product A', price: 100, stock: 50, category: 'Electronics' },
-        { id: 2, name: 'Product B', price: 200, stock: 30, category: 'Clothing' },
-        { id: 3, name: 'Product C', price: 150, stock: 5, category: 'Books' }
-      ];
-      localStorage.setItem('products', JSON.stringify(defaultProducts));
-      setProducts(defaultProducts);
-    } else setProducts(savedProducts);
-  }, [navigate]);
+      const savedProducts = JSON.parse(localStorage.getItem('products') || '[]');
+      if (savedProducts.length === 0) {
+        const defaultProducts = [
+          { id: 1, name: 'Product A', price: 100, stock: 50, category: 'Electronics' },
+          { id: 2, name: 'Product B', price: 200, stock: 30, category: 'Clothing' },
+          { id: 3, name: 'Product C', price: 150, stock: 5, category: 'Books' }
+        ];
+        localStorage.setItem('products', JSON.stringify(defaultProducts));
+        setProducts(defaultProducts);
+      } else setProducts(savedProducts);
+    }
+  }, [navigate, isAuthenticated]);
+
+  if (!isAuthenticated) {
+    return null;
+  }
 
   const renderContent = () => {
     switch(activeSection) {
